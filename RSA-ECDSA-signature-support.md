@@ -25,12 +25,16 @@ By using smart accounts, the data structure of transactions doesn't need to chan
 
 Other cryptographic algorithms can be supported by implementing functions to verify the signature. Using these algorithms requires the use of a smart account. Normal accounts are still expected to sign with ED25519.
 
-_Note that if the public key is hardcoded in the script, the value of the sender's public key is ignored. It can be all zeros._
+### Unsolved issue :exclamation: 
 
-_Question: What is the max size of a smart account? Can it hold an RSA public key?_
+How to create the smart account? At that point, the tx requires an ED25519 signature, but we don't have an ED25519 private key.
+
+Yes, we'd have to introduce a new register public key tx type to register an RSA key and that you can sign with RSA. So that would be a modification in the consensus model similar to a smart account, for address the based on `sha256(Blake2b256(sha256(RSA pub key)))`. (Maybe using smart accounts underwater.)
 
 ## Address
 
-Addresses are calculated based on a hash of the public key `sha256(Blake2b256(public key))`. The cryptographic algorithm or the size of the public key is not important. For instance, it's possible to calculate a valid address for an RSA public key.
+Addresses are calculated based on a hash of the public key `sha256(Blake2b256(...))`. The cryptographic algorithm or the size of the public key is not important. For instance, it's possible to calculate a valid address for an RSA public key.
+
+Transactions have a `PublicKeyAccount` field, which is used to calculate the address. This field is 32 bytes long and thus won't fit an RSA key. As an alternative, we can use the SHA256 hash of the RSA public key as a pseudo-public key.
 
 _Note that unlike with ED25519, there won't be a hardcoded relationship between the address and the public key. The smart account could potentially contain a public key that doesn't correspond with the address. However, this isn't something that would lead to an exploit, as a valid key pair is required to create the smart account in the first place._
