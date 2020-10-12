@@ -29,7 +29,14 @@ Other cryptographic algorithms can be supported by implementing functions to ver
 
 How to create the smart account? At that point, the tx requires an ED25519 signature, but we don't have an ED25519 private key.
 
-Yes, we'd have to introduce a new register public key tx type to register an RSA key and that you can sign with RSA. So that would be a modification in the consensus model similar to a smart account, for address the based on `sha256(Blake2b256(sha256(RSA pub key)))`. (Maybe using smart accounts underwater.)
+Yes, we'd have to introduce a new register public key tx type to register an RSA key and that you can sign with RSA. So that would be a modification in the consensus model similar to a smart account, for address the based on `sha256(Blake2b256(sha256(RSA pub key)))`.
+
+There are 2 options:
+
+1. A new version of the smart account tx that can be signed with RSA / EdDSA.
+2. Add a new tx type specifically for publishing the public key.
+
+With 1 the changes required for are minimal; for all tx type besides setting a script, the current smart account logic would be used. However, 2 could be combined with a future feature of publishing X.509 certificates. It also enforces that the RSA key that signs the tx is the one that is registered (may differ with smart accounts).
 
 ## Address
 
